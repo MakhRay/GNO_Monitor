@@ -1,0 +1,32 @@
+# Lightweight single-service stack for Netrun Free (SQLite + SPA).
+# Full local stack with Postgres: docker compose -f docker-compose.full.yml up --build
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: ${PORT:-8000}
+      DATABASE_URL: sqlite+pysqlite:////data/gno.db
+      STATIC_DIR: /app/static
+
+      SEED_LIGHT: "true"
+      SEED_ON_STARTUP: "true"
+      CORS_ORIGINS: "*"
+      SECRET_KEY: ${SECRET_KEY:-change-me-to-a-long-random-string}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMeAdmin123!}
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-Системный администратор}
+      APP_NAME: ${APP_NAME:-GNO Monitor}
+      APP_ENV: ${APP_ENV:-production}
+    volumes:
+      - appdata:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
+volumes:
+  appdata:
